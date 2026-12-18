@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tab-Basket — Interactive Group Tab Demo</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       Tab-Basket Logo Color Palette
+       - Deep Forest Green: #0F4C3A / #135D47
+       - Brushed Antique Gold / Brass: #C6A45B / #D4B46E
+       - Warm Cream / Ivory: #F5F0E1 / #FAF7F0
+       - Charcoal / Dark Slate: #161817 / #1E2120
+       ===================================================================== */
+    :root {
+      /* Dark Mode (Default) */
+      --brand-green: #0F4C3A;
+      --brand-green-light: #135D47;
+      --brand-gold: #C6A45B;
+      --brand-gold-light: #D4B46E;
+      --brand-cream: #F5F0E1;
+      --brand-ivory: #FAF7F0;
+
+      --bg-outer: #0F1110;
+      --bg-phone: #161817;
+      --bg-surface: rgba(30, 33, 32, 0.92);
+      --bg-surface-solid: #1E2120;
+      --bg-modal: #181B1A;
+      --bg-input: #232725;
+      --bg-subtle: #111312;
+      --border-main: rgba(198, 164, 91, 0.28);
+      --border-subtle: rgba(198, 164, 91, 0.14);
+      --border-phone: #2A2E2C;
+      --text-primary: #F5F0E1;
+      --text-secondary: #B8B2A3;
+      --text-muted: #827D71;
+      --bottom-fade: #161817;
+      --scroll-thumb: #353B38;
+      --chip-hover: #252A28;
+      --slider-track: #2D3230;
+    }
+
+    /* Light Mode Overrides (Warm Cream & Ivory with Forest Green & Antique Gold) */
+    body.light-mode {
+      --bg-outer: #EAE3D2;
+      --bg-phone: #FAF7F0;
+      --bg-surface: #FFFFFF;
+      --bg-surface-solid: #F5F0E1;
+      --bg-modal: #FAF7F0;
+      --bg-input: #F2ECDC;
+      --bg-subtle: #EAE3D2;
+      --border-main: rgba(15, 76, 58, 0.22);
+      --border-subtle: rgba(15, 76, 58, 0.12);
+      --border-phone: #C6A45B;
+      --text-primary: #161817;
+      --text-secondary: #48504C;
+      --text-muted: #6C726E;
+      --bottom-fade: #FAF7F0;
+      --scroll-thumb: #C6A45B;
+      --chip-hover: #F5F0E1;
+      --slider-track: #DCD4C0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-phone {
+      background-color: var(--bg-phone);
+      border-color: var(--border-phone);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-main);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-surface-solid {
+      background-color: var(--bg-surface-solid);
+      border-color: var(--border-main);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-modal {
+      background-color: var(--bg-modal);
+      border-color: var(--border-main);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      border-color: var(--border-main);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-text-primary { color: var(--text-primary); transition: color 0.25s ease; }
+    .theme-text-secondary { color: var(--text-secondary); transition: color 0.25s ease; }
+    .theme-text-muted { color: var(--text-muted); transition: color 0.25s ease; }
+    .theme-border { border-color: var(--border-main); transition: border-color 0.25s ease; }
+    .theme-border-subtle { border-color: var(--border-subtle); transition: border-color 0.25s ease; }
+
+    .theme-bottom-bar {
+      background: linear-gradient(to top, var(--bottom-fade) 68%, transparent 100%);
+      transition: background 0.25s ease;
+    }
+
+    .theme-contributor-pending:hover {
+      background-color: var(--chip-hover);
+    }
+
+    /* Custom Bottle Cap Emblem in Header */
+    .bottle-cap-emblem {
+      background: radial-gradient(circle at 30% 30%, #135D47 0%, #0F4C3A 75%, #093226 100%);
+      border: 2px solid #C6A45B;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(198, 164, 91, 0.35);
+      color: #D4B46E;
+    }
+
+    /* Smooth scrollbar inside phone frame */
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-track { background: transparent; }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 9999px;
+    }
+
+    /* Bottom sheet slide-up animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle gold glow for settled state */
+    @keyframes goldGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(198, 164, 91, 0.45); }
+      50% { box-shadow: 0 0 22px 4px rgba(198, 164, 91, 0.25); }
+    }
+    .animate-glow {
+      animation: goldGlow 2.4s infinite ease-in-out;
+    }
+
+    /* Virtual card shimmer */
+    .virtual-card {
+      background: linear-gradient(135deg, #093226 0%, #0F4C3A 48%, #135D47 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .virtual-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(212, 180, 110, 0.2), transparent);
+      transform: rotate(25deg);
+      animation: shimmer 3.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { left: -60%; }
+      60%, 100% { left: 130%; }
+    }
+
+    /* Custom Sliding Scale Tip Slider (Forest Green fill + Antique Gold thumb) */
+    input[type="range"].tip-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].tip-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #C6A45B;
+      border: 2.5px solid var(--bg-phone);
+      box-shadow: 0 2px 6px rgba(15, 76, 58, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"].tip-slider::-webkit-slider-thumb:hover,
+    input[type="range"].tip-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 5px rgba(198, 164, 91, 0.25);
+    }
+    input[type="range"].tip-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #C6A45B;
+      border: 2.5px solid var(--bg-phone);
+      box-shadow: 0 2px 6px rgba(15, 76, 58, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"].tip-slider::-moz-range-thumb:hover,
+    input[type="range"].tip-slider::-moz-range-thumb:active {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 5px rgba(198, 164, 91, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-6">
+
+  <!-- Desktop Context Header -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-[420px] mb-3 px-1">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#C6A45B]">
+        <span class="w-2 h-2 rounded-full bg-[#C6A45B] animate-pulse"></span>
+        Interactive Demo
+      </span>
+      <p class="text-xs theme-text-secondary mt-0.5">Zero-download QR group tab for SA student bars</p>
+    </div>
+    <button id="resetDemoDesktopBtn" type="button" class="text-xs font-medium theme-text-primary theme-surface-solid border theme-border hover:opacity-90 px-3 py-1.5 rounded-lg transition cursor-pointer shadow-sm">
+      Reset Demo
+    </button>
+  </div>
+
+  <!-- Mobile Phone Frame Container -->
+  <div class="relative w-full sm:max-w-[420px] h-screen sm:h-[820px] theme-phone sm:rounded-[2.5rem] sm:border-[8px] sm:shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- Status Bar (Desktop preview) -->
+    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[11px] font-semibold theme-text-secondary select-none">
+      <span>21:42</span>
+      <div class="w-20 h-4 rounded-full" style="background-color: var(--bg-subtle);"></div>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <div class="w-5 h-2.5 border theme-border rounded-sm p-[1px] flex items-center">
+          <div class="h-full w-4/5 bg-[#C6A45B] rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="px-5 pt-4 pb-3 border-b theme-border-subtle flex items-start justify-between gap-2 shrink-0 backdrop-blur" style="background-color: var(--bg-phone);">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2.5">
+          <!-- Circular Bottle-Cap Tab-Basket Logo Badge -->
+          <div class="bottle-cap-emblem w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0 overflow-hidden" style="border: 2px solid #C6A45B;">
+            <img
+              src="data:image/png;base64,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"
+              alt="Tab-Basket Logo"
+              class="w-full h-full object-cover rounded-full"
+            />
+          </div>
+          <span class="text-sm font-extrabold tracking-widest uppercase text-[#C6A45B]">Tab-Basket</span>
+        </div>
+
+        <!-- Editable Group Tab Name -->
+        <input
+          id="tabNameInput"
+          type="text"
+          value="Friday Night — Table 4"
+          aria-label="Group tab name"
+          class="mt-1.5 w-full bg-transparent text-lg font-bold theme-text-primary tracking-tight focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/40 rounded px-1 -ml-1 truncate transition"
+        />
+        <p class="text-xs theme-text-secondary flex items-center gap-1 mt-0.5 truncate">
+          <svg class="w-3 h-3 text-[#C6A45B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Die Bult Taproom, Potchefstroom
+        </p>
+
+        <!-- Tab Captain Badge -->
+        <div class="mt-2 inline-flex items-center gap-1.5 bg-[#0F4C3A]/15 border border-[#C6A45B]/45 rounded-full px-2.5 py-0.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#C6A45B]"></span>
+          <span class="text-[11px] font-semibold text-[#C6A45B]">Tab Captain: Thapelo</span>
+        </div>
+        <p class="text-[10px] theme-text-muted mt-1 leading-tight">
+          Captain sets the target &amp; presents the cleared reference.
+        </p>
+      </div>
+
+      <!-- Right Header Controls: Theme Toggle + Share QR -->
+      <div class="shrink-0 mt-1 flex items-center gap-1.5">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle dark and light mode"
+          title="Switch theme"
+          class="w-8 h-8 rounded-xl theme-surface-solid border theme-border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-sm"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 text-[#D4B46E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 text-[#0F4C3A] hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <button
+          id="headerShareBtn"
+          type="button"
+          class="flex items-center gap-1.5 theme-surface-solid hover:opacity-90 active:scale-95 theme-text-primary border theme-border px-2.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm"
+        >
+          <svg class="w-4 h-4 text-[#C6A45B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+          </svg>
+          Share
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main class="flex-1 overflow-y-auto phone-scroll px-5 py-4 space-y-4 pb-28">
+
+      <!-- Shareable Tab-Basket Link Bar -->
+      <div class="flex items-center justify-between gap-2 theme-surface border theme-border rounded-xl px-3 py-2 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <svg class="w-3.5 h-3.5 text-[#C6A45B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span id="inlineTabLink" class="text-[11px] font-mono theme-text-secondary truncate">tab-basket.co.za/t/fri-table-4</span>
+        </div>
+        <button
+          id="copyInlineLinkBtn"
+          type="button"
+          class="shrink-0 bg-[#0F4C3A] hover:bg-[#135D47] active:scale-95 text-[#F5F0E1] border border-[#C6A45B]/50 text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer"
+        >
+          Copy
+        </button>
+      </div>
+
+      <!-- Ready to Settle Banner (Shown at 100% funded) -->
+      <div id="settledBanner" class="hidden rounded-2xl bg-gradient-to-br from-[#0F4C3A] to-[#093226] p-4 border border-[#C6A45B] animate-glow">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1 bg-[#C6A45B]/25 text-[#F5F0E1] border border-[#C6A45B]/50 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+              ✓ 100% Funded
+            </span>
+            <h2 class="text-lg font-extrabold text-[#F5F0E1] mt-1.5 leading-tight">Ready to Settle!</h2>
+            <p class="text-xs text-[#F5F0E1]/80 mt-0.5">All shares + tip are locked in. One clean settlement for the waiter.</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-[#C6A45B]/20 border border-[#C6A45B]/50 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-[#D4B46E]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+        </div>
+        <button
+          id="openWaiterBtn"
+          type="button"
+          class="mt-3 w-full bg-[#C6A45B] hover:bg-[#D4B46E] active:scale-[0.98] text-[#161817] font-bold text-sm py-2.5 rounded-xl transition cursor-pointer shadow-lg"
+        >
+          Show Waiter Settlement →
+        </button>
+      </div>
+
+      <!-- Live Running Pot Card -->
+      <section class="theme-surface border theme-border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium theme-text-secondary">Live Running Pot</span>
+          <span id="statusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#C6A45B]/15 text-[#C6A45B] border border-[#C6A45B]/40">
+            Collecting Shares
+          </span>
+        </div>
+
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="fundedAmount" class="text-3xl font-extrabold theme-text-primary tracking-tight">R1,240</span>
+          <span class="text-sm font-medium theme-text-secondary">/ <span id="targetAmount">R1,540</span> target</span>
+        </div>
+
+        <p id="remainingHelper" class="text-xs theme-text-secondary mt-1">
+          <span class="text-[#C6A45B] font-semibold">R300 left</span> to close this round (incl. tip)
+        </p>
+
+        <!-- Animated Progress Bar (Forest Green to Antique Gold) -->
+        <div class="mt-3.5 h-3 w-full rounded-full overflow-hidden border theme-border-subtle" style="background-color: var(--bg-subtle);">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-[#0F4C3A] via-[#135D47] to-[#C6A45B] rounded-full transition-all duration-500 ease-out"
+            style="width: 81%"
+          ></div>
+        </div>
+
+        <!-- Quick Waiter Preview link (always accessible for testing) -->
+        <div class="mt-2 flex justify-end">
+          <button id="previewWaiterQuickBtn" type="button" class="text-[10px] font-semibold text-[#C6A45B] hover:underline cursor-pointer">
+            Preview Waiter Settlement →
+          </button>
+        </div>
+
+        <!-- Tip + Buffer Sliding Scale -->
+        <div class="mt-2 pt-3 border-t theme-border-subtle">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="text-xs font-semibold theme-text-primary">Waiter Tip + Buffer</p>
+              <p class="text-[10px] theme-text-secondary">Base bill: R1,400</p>
+            </div>
+            <div class="text-right">
+              <span id="tipPercentLabel" class="text-xs font-bold text-[#F5F0E1] bg-[#0F4C3A] border border-[#C6A45B]/50 px-2 py-0.5 rounded-full">10%</span>
+              <span id="tipRandLabel" class="text-xs font-semibold theme-text-primary ml-1.5">+R140</span>
+            </div>
+          </div>
+
+          <input
+            id="tipSlider"
+            type="range"
+            min="0"
+            max="25"
+            step="1"
+            value="10"
+            aria-label="Waiter Tip and Buffer Percentage"
+            class="tip-slider"
+          />
+
+          <div class="flex items-center justify-between mt-1.5 px-0.5 text-[10px] font-medium theme-text-muted select-none">
+            <span>0%</span>
+            <span class="pl-2">10%</span>
+            <span>15%</span>
+            <span>20%</span>
+            <span>25%</span>
+          </div>
+        </div>
+
+        <!-- Zero-Custody Direct Payment Note -->
+        <div class="mt-3 pt-2.5 border-t theme-border-subtle flex items-start gap-2">
+          <svg class="w-3.5 h-3.5 text-[#C6A45B] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <p class="text-[10px] theme-text-secondary leading-snug">
+            <span class="theme-text-primary font-semibold">Zero-Custody:</span> Payments go directly to the venue’s merchant account with reference <span class="font-mono text-[#C6A45B] font-semibold">TABLE-4-BASKET</span>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Captain's Tab Roster View -->
+      <section>
+        <div class="flex items-center justify-between mb-2 px-0.5">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider theme-text-secondary">
+              Tab Roster (<span id="contributorCount">4</span>)
+            </h3>
+            <p id="rosterSummary" class="text-[11px] font-medium theme-text-muted mt-0.5">
+              3 Paid • 1 Pending
+            </p>
+          </div>
+          <button
+            id="toggleAddGuestBtn"
+            type="button"
+            class="inline-flex items-center gap-1 bg-[#0F4C3A] hover:bg-[#135D47] active:scale-95 text-[#F5F0E1] border border-[#C6A45B]/50 text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer"
+          >
+            <svg class="w-3 h-3 text-[#D4B46E]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add Guest
+          </button>
+        </div>
+
+        <!-- Inline + Add Guest Form -->
+        <form
+          id="addGuestForm"
+          class="hidden mb-2.5 p-3 rounded-2xl theme-surface border border-[#C6A45B]/50 shadow-sm space-y-2.5"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-[#C6A45B] uppercase tracking-wider">Load Guest onto Tab</span>
+            <button id="closeAddGuestBtn" type="button" class="text-xs theme-text-muted hover:opacity-80 cursor-pointer">✕</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="guestNameInput"
+              type="text"
+              required
+              placeholder="Friend's name"
+              class="flex-1 min-w-0 theme-input border focus:border-[#C6A45B] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/30"
+            />
+            <div class="relative w-24 shrink-0">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 theme-text-secondary font-bold text-xs">R</span>
+              <input
+                id="guestAmountInput"
+                type="number"
+                min="1"
+                placeholder="300"
+                class="w-full theme-input border focus:border-[#C6A45B] rounded-xl pl-6 pr-2 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/30"
+              />
+            </div>
+            <button
+              type="submit"
+              class="shrink-0 bg-[#C6A45B] hover:bg-[#D4B46E] active:scale-95 text-[#161817] font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Add
+            </button>
+          </div>
+        </form>
+
+        <!-- Roster Filter Pills -->
+        <div class="flex items-center gap-1.5 mb-2.5" role="tablist" aria-label="Filter tab contributors">
+          <button type="button" data-filter="all" class="roster-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/60 transition cursor-pointer">
+            All
+          </button>
+          <button type="button" data-filter="paid" class="roster-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold theme-surface-solid theme-text-secondary border theme-border transition cursor-pointer">
+            Paid
+          </button>
+          <button type="button" data-filter="pending" class="roster-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold theme-surface-solid theme-text-secondary border theme-border transition cursor-pointer">
+            Pending
+          </button>
+          <span class="ml-auto text-[10px] theme-text-muted">Tap pending to pay</span>
+        </div>
+
+        <div id="contributorList" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Mobile-only Reset Button -->
+      <div class="sm:hidden pt-2 text-center">
+        <button id="resetDemoMobileBtn" type="button" class="text-xs font-medium theme-text-secondary underline underline-offset-4 cursor-pointer">
+          Reset Demo Data
+        </button>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-5 theme-bottom-bar flex items-center justify-center gap-2.5 z-20">
+      <button
+        id="bottomQrBtn"
+        type="button"
+        aria-label="Share QR Code"
+        class="shrink-0 theme-surface-solid hover:opacity-90 active:scale-95 text-[#C6A45B] border theme-border w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+        </svg>
+      </button>
+      <button
+        id="primaryActionBtn"
+        type="button"
+        class="bg-[#0F4C3A] hover:bg-[#135D47] active:scale-[0.98] text-[#F5F0E1] border border-[#C6A45B]/70 font-bold text-sm px-6 py-2.5 rounded-full shadow-lg flex items-center justify-center gap-1.5 transition cursor-pointer"
+      >
+        <svg class="w-4 h-4 text-[#D4B46E]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add My Share
+      </button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL 1: SHARE QR CODE                -->
+    <!-- ===================================== -->
+    <div id="qrModal" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="w-full max-w-[340px] theme-modal border theme-border rounded-3xl p-5 shadow-2xl animate-slide-up">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold theme-text-primary">Scan to Join Tab</h3>
+            <p id="qrTabSubtitle" class="text-xs theme-text-secondary">Friday Night — Table 4</p>
+          </div>
+          <button data-close-modal="qrModal" type="button" class="w-8 h-8 rounded-full theme-input theme-text-secondary flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <div class="bg-[#FAF7F0] rounded-2xl p-4 mx-auto w-fit shadow-inner border border-[#C6A45B]/50">
+          <svg class="w-44 h-44 text-[#161817]" viewBox="0 0 120 120" fill="currentColor">
+            <rect x="6" y="6" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="15" y="15" width="14" height="14" rx="2" fill="#0F4C3A"/>
+            <rect x="82" y="6" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="91" y="15" width="14" height="14" rx="2" fill="#0F4C3A"/>
+            <rect x="6" y="82" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="15" y="91" width="14" height="14" rx="2" fill="#0F4C3A"/>
+            <rect x="46" y="8" width="6" height="6" rx="1"/>
+            <rect x="58" y="8" width="6" height="6" rx="1"/>
+            <rect x="70" y="14" width="6" height="6" rx="1"/>
+            <rect x="46" y="20" width="6" height="6" rx="1"/>
+            <rect x="58" y="26" width="6" height="6" rx="1"/>
+            <rect x="46" y="38" width="6" height="6" rx="1"/>
+            <rect x="64" y="38" width="6" height="6" rx="1"/>
+            <rect x="10" y="48" width="6" height="6" rx="1"/>
+            <rect x="22" y="48" width="6" height="6" rx="1"/>
+            <rect x="34" y="54" width="6" height="6" rx="1"/>
+            <rect x="46" y="50" width="12" height="12" rx="2" fill="#C6A45B"/>
+            <rect x="64" y="50" width="6" height="6" rx="1"/>
+            <rect x="76" y="48" width="6" height="6" rx="1"/>
+            <rect x="88" y="54" width="6" height="6" rx="1"/>
+            <rect x="104" y="48" width="6" height="6" rx="1"/>
+            <rect x="10" y="64" width="6" height="6" rx="1"/>
+            <rect x="28" y="64" width="6" height="6" rx="1"/>
+            <rect x="46" y="68" width="6" height="6" rx="1"/>
+            <rect x="58" y="68" width="6" height="6" rx="1"/>
+            <rect x="70" y="62" width="6" height="6" rx="1"/>
+            <rect x="82" y="68" width="6" height="6" rx="1"/>
+            <rect x="94" y="64" width="12" height="6" rx="1"/>
+            <rect x="46" y="82" width="6" height="6" rx="1"/>
+            <rect x="58" y="88" width="6" height="6" rx="1"/>
+            <rect x="70" y="82" width="12" height="6" rx="1"/>
+            <rect x="88" y="82" width="6" height="6" rx="1"/>
+            <rect x="104" y="88" width="6" height="6" rx="1"/>
+            <rect x="46" y="96" width="12" height="6" rx="1"/>
+            <rect x="64" y="102" width="6" height="6" rx="1"/>
+            <rect x="76" y="96" width="6" height="6" rx="1"/>
+            <rect x="88" y="102" width="18" height="6" rx="1"/>
+            <rect x="104" y="108" width="6" height="6" rx="1"/>
+          </svg>
+        </div>
+
+        <p class="text-[11px] text-center theme-text-secondary mt-3">
+          Reference: <span class="font-mono font-bold text-[#C6A45B]">TABLE-4-BASKET</span> · <span class="font-medium">No app download needed.</span>
+        </p>
+
+        <div class="mt-3 flex items-center gap-2 theme-input border rounded-xl p-1.5 pl-3">
+          <input id="shareLinkInput" type="text" readonly value="https://tab-basket.co.za/t/fri-table-4" class="bg-transparent text-xs theme-text-secondary w-full focus:outline-none truncate"/>
+          <button id="copyLinkBtn" type="button" class="shrink-0 bg-[#0F4C3A] hover:bg-[#135D47] text-[#F5F0E1] border border-[#C6A45B]/50 font-bold text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL 2: ADD MY SHARE (BOTTOM SHEET)  -->
+    <!-- ===================================== -->
+    <div id="addShareModal" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full theme-modal border-t theme-border rounded-t-3xl p-5 shadow-2xl animate-slide-up">
+        <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background-color: var(--border-main);"></div>
+
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold theme-text-primary">Add My Share</h3>
+          <button data-close-modal="addShareModal" type="button" class="w-7 h-7 rounded-full theme-input theme-text-secondary flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <form id="addShareForm" class="space-y-4">
+          <div>
+            <label for="payerName" class="block text-xs font-medium theme-text-secondary mb-1.5">Your Name</label>
+            <input
+              id="payerName"
+              type="text"
+              required
+              placeholder="e.g., Lerato"
+              class="w-full theme-input border focus:border-[#C6A45B] rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/30"
+            />
+          </div>
+
+          <div>
+            <label for="payerAmount" class="block text-xs font-medium theme-text-secondary mb-1.5">Amount (ZAR)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 theme-text-secondary font-bold text-sm">R</span>
+              <input
+                id="payerAmount"
+                type="number"
+                min="1"
+                required
+                value="300"
+                class="w-full theme-input border focus:border-[#C6A45B] rounded-xl pl-8 pr-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/30"
+              />
+            </div>
+            <div class="grid grid-cols-4 gap-2 mt-2">
+              <button type="button" data-amount="150" class="preset-amount-btn theme-input border theme-text-primary text-xs font-semibold py-1.5 rounded-lg cursor-pointer hover:opacity-80">R150</button>
+              <button type="button" data-amount="250" class="preset-amount-btn theme-input border theme-text-primary text-xs font-semibold py-1.5 rounded-lg cursor-pointer hover:opacity-80">R250</button>
+              <button type="button" data-amount="350" class="preset-amount-btn theme-input border theme-text-primary text-xs font-semibold py-1.5 rounded-lg cursor-pointer hover:opacity-80">R350</button>
+              <button type="button" id="payRestBtn" class="bg-[#0F4C3A]/15 hover:bg-[#0F4C3A]/25 border border-[#C6A45B]/50 text-[#C6A45B] text-xs font-semibold py-1.5 rounded-lg cursor-pointer">Pay Rest</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium theme-text-secondary mb-1.5">Payment Rail</label>
+            <div class="grid grid-cols-2 gap-2" id="railSelector">
+              <button type="button" data-rail="PayShap" class="rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#C6A45B] bg-[#0F4C3A] text-[#F5F0E1] cursor-pointer">
+                ⚡ PayShap
+              </button>
+              <button type="button" data-rail="Instant EFT" class="rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border theme-input theme-text-secondary cursor-pointer">
+                🏦 Instant EFT
+              </button>
+              <button type="button" data-rail="Apple Pay" class="rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border theme-input theme-text-secondary cursor-pointer">
+                 Apple Pay
+              </button>
+              <button type="button" data-rail="Google Pay" class="rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border theme-input theme-text-secondary cursor-pointer">
+                G Google Pay
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-[#0F4C3A] hover:bg-[#135D47] border border-[#C6A45B]/60 active:scale-[0.98] text-[#F5F0E1] font-extrabold text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
+            Pay into Basket
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL 3: WAITER SETTLEMENT SCREEN     -->
+    <!-- ===================================== -->
+    <div id="waiterModal" class="hidden absolute inset-0 z-50 theme-modal flex flex-col p-5 animate-slide-up">
+      <div class="flex items-center justify-between pb-3 border-b theme-border-subtle">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#C6A45B]">Waiter Checkout</span>
+          <h3 class="text-base font-bold theme-text-primary">Single Table Settlement</h3>
+        </div>
+        <button data-close-modal="waiterModal" type="button" class="w-8 h-8 rounded-full theme-input theme-text-secondary flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mt-4 p-1 rounded-xl border theme-border grid grid-cols-2 gap-1" style="background-color: var(--bg-subtle);">
+        <button id="modeQrBtn" type="button" class="py-2 rounded-lg text-xs font-bold bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/50 transition cursor-pointer">
+          Till Reference / QR
+        </button>
+        <button id="modeCardBtn" type="button" class="py-2 rounded-lg text-xs font-bold theme-text-secondary transition cursor-pointer">
+          Virtual Card Tap
+        </button>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center my-4">
+        <!-- View A: Single Till Reference / QR -->
+        <div id="waiterQrView" class="w-full text-center space-y-4">
+          <div class="theme-surface border border-[#C6A45B]/50 rounded-2xl p-4 shadow-sm">
+            <p class="text-xs theme-text-secondary">Total Locked (Bill + Tip)</p>
+            <p id="waiterTotalDisplay" class="text-4xl font-extrabold text-[#C6A45B] mt-1">R1,540</p>
+            <p id="waiterBreakdown" class="text-[11px] theme-text-secondary mt-1">Base R1,400 + 10% Tip (R140)</p>
+          </div>
+
+          <div class="bg-[#FAF7F0] rounded-2xl p-3.5 mx-auto w-fit shadow-xl border border-[#C6A45B]/50">
+            <svg class="w-40 h-40 text-[#161817]" viewBox="0 0 100 100" fill="currentColor">
+              <rect x="5" y="5" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="12" y="12" width="12" height="12" rx="1" fill="#0F4C3A"/>
+              <rect x="69" y="5" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="76" y="12" width="12" height="12" rx="1" fill="#0F4C3A"/>
+              <rect x="5" y="69" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="12" y="76" width="12" height="12" rx="1" fill="#0F4C3A"/>
+              <rect x="40" y="10" width="6" height="6"/>
+              <rect x="52" y="16" width="6" height="6"/>
+              <rect x="40" y="28" width="18" height="6" fill="#C6A45B"/>
+              <rect x="12" y="42" width="12" height="6"/>
+              <rect x="34" y="42" width="6" height="12"/>
+              <rect x="46" y="42" width="12" height="12" rx="2" fill="#0F4C3A"/>
+              <rect x="64" y="42" width="6" height="6"/>
+              <rect x="78" y="42" width="12" height="6"/>
+              <rect x="40" y="64" width="12" height="6"/>
+              <rect x="58" y="64" width="6" height="12"/>
+              <rect x="72" y="64" width="18" height="6"/>
+              <rect x="40" y="80" width="6" height="12"/>
+              <rect x="54" y="84" width="18" height="8"/>
+              <rect x="80" y="78" width="12" height="12"/>
+            </svg>
+          </div>
+
+          <div>
+            <p class="text-[11px] uppercase tracking-wider theme-text-muted font-semibold">Single Payment Reference</p>
+            <p class="text-xl font-mono font-bold text-[#C6A45B] tracking-widest mt-0.5">TABLE-4-BASKET</p>
+          </div>
+        </div>
+
+        <!-- View B: Virtual Card Tap (Preview) -->
+        <div id="waiterCardView" class="hidden w-full space-y-5">
+          <div class="virtual-card rounded-2xl p-5 border border-[#C6A45B]/50 shadow-2xl h-48 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider uppercase text-[#D4B46E]">Tab-Basket Single-Use</span>
+              <svg class="w-6 h-6 text-[#D4B46E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-[#F5F0E1]/75">Pre-Funded Table Balance</p>
+              <p id="cardBalanceDisplay" class="text-3xl font-extrabold text-[#F5F0E1] mt-0.5">R1,540.00</p>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono text-[#F5F0E1]">
+              <span>•••• •••• •••• 8842</span>
+              <span class="font-sans font-bold uppercase tracking-wider text-[10px] bg-[#C6A45B]/25 border border-[#C6A45B]/50 text-[#D4B46E] px-2 py-0.5 rounded">Preview</span>
+            </div>
+          </div>
+
+          <div class="theme-surface border theme-border rounded-xl p-3.5 text-center shadow-sm">
+            <p class="text-xs font-semibold theme-text-primary">Hold phone near waiter's POS terminal</p>
+            <p class="text-[11px] theme-text-secondary mt-1">Virtual card auto-expires immediately after this single tab payment clears.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Captain's Final Email Receipt Box -->
+      <div class="mb-3 theme-surface border theme-border rounded-2xl p-3 shadow-sm space-y-2">
+        <label for="captainEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#C6A45B]">
+          Captain's Email for Final Receipt
+        </label>
+        <input
+          id="captainEmailInput"
+          type="email"
+          value="thapelo@example.co.za"
+          placeholder="thapelo@example.co.za"
+          class="w-full theme-input border focus:border-[#C6A45B] rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C6A45B]/30"
+        />
+        <button
+          id="sendReceiptBtn"
+          type="button"
+          class="w-full bg-[#C6A45B] hover:bg-[#D4B46E] active:scale-[0.98] text-[#161817] font-extrabold text-xs py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          Send Final Receipt to Captain
+        </button>
+      </div>
+
+      <button data-close-modal="waiterModal" type="button" class="w-full theme-surface-solid hover:opacity-90 theme-text-primary font-bold text-sm py-3 rounded-xl border theme-border cursor-pointer">
+        Back to Basket
+      </button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL 4: EMAIL RECEIPT PREVIEW        -->
+    <!-- ===================================== -->
+    <div id="receiptModal" class="hidden absolute inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] max-h-[92%] theme-modal border border-[#C6A45B]/60 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-[#0F4C3A] px-5 py-4 text-[#F5F0E1] border-b border-[#C6A45B]/50 flex items-start justify-between gap-2 shrink-0">
+          <div>
+            <span class="inline-flex items-center gap-1 bg-[#C6A45B]/25 border border-[#C6A45B]/50 text-[#D4B46E] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+              ✓ Email Receipt Verified
+            </span>
+            <h3 class="text-base font-extrabold mt-1.5 tracking-tight">VERIFIED PAID — TABLE 4</h3>
+            <p id="receiptSentTo" class="text-[11px] text-[#F5F0E1]/80 mt-0.5 truncate">Sent to: thapelo@example.co.za</p>
+          </div>
+          <button data-close-modal="receiptModal" type="button" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-[#F5F0E1] flex items-center justify-center cursor-pointer shrink-0">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-3">
+          <div class="theme-surface border theme-border rounded-2xl p-3 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="theme-text-secondary">Merchant Reference</span>
+              <span class="font-mono font-bold text-[#C6A45B]">TABLE-4-BASKET</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="theme-text-secondary">Tab Captain</span>
+              <span class="font-semibold theme-text-primary">Thapelo</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="theme-text-secondary">Timestamp</span>
+              <span id="receiptTimestamp" class="font-medium theme-text-primary">—</span>
+            </div>
+          </div>
+
+          <div class="theme-surface border theme-border rounded-2xl p-3 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="theme-text-secondary">Base Bill</span>
+              <span id="receiptBaseBill" class="font-semibold theme-text-primary">R1,400</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span id="receiptTipLabel" class="theme-text-secondary">Tip (10%)</span>
+              <span id="receiptTipAmount" class="font-semibold theme-text-primary">R140</span>
+            </div>
+            <div class="pt-2 mt-1 border-t theme-border-subtle flex items-center justify-between text-sm font-extrabold">
+              <span class="theme-text-primary">Total Paid</span>
+              <span id="receiptTotalPaid" class="text-[#C6A45B]">R1,240</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider theme-text-secondary mb-2 px-0.5">
+              Itemized Contributors
+            </p>
+            <div id="receiptContributors" class="space-y-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 pt-3 border-t theme-border-subtle shrink-0">
+          <button
+            data-close-modal="receiptModal"
+            type="button"
+            class="w-full bg-[#0F4C3A] hover:bg-[#135D47] border border-[#C6A45B]/60 active:scale-[0.98] text-[#F5F0E1] font-extrabold text-sm py-2.5 rounded-xl transition cursor-pointer"
+          >
+            Done — Show Waiter
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-[60] bg-[#C6A45B] text-[#161817] font-bold text-xs px-4 py-2 rounded-full shadow-xl whitespace-nowrap border border-[#0F4C3A]/30">
+      Copied!
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- App State ---
+      const BASE_BILL = 1400;
+      const THEME_STORAGE_KEY = 'tabbasket_logo_theme';
+      let tipPercent = 10;
+      let selectedRail = 'PayShap';
+      let rosterFilter = 'all';
+      let toastTimer = null;
+
+      const DEFAULT_CONTRIBUTORS = [
+        { id: 1, name: 'Thapelo', amount: 440, status: 'paid', rail: 'PayShap' },
+        { id: 2, name: 'Sipho', amount: 400, status: 'paid', rail: 'Instant EFT' },
+        { id: 3, name: 'Kagiso', amount: 400, status: 'paid', rail: 'Apple Pay' },
+        { id: 4, name: 'Jabu', amount: 300, status: 'pending', rail: 'Pending' }
+      ];
+
+      let contributors = JSON.parse(JSON.stringify(DEFAULT_CONTRIBUTORS));
+
+      // --- Helpers ---
+      function formatZAR(amount) {
+        return 'R' + Math.round(amount).toLocaleString('en-ZA');
+      }
+
+      function getTargetTotal() {
+        return Math.round(BASE_BILL * (1 + tipPercent / 100));
+      }
+
+      function getFundedTotal() {
+        return contributors
+          .filter(c => c.status === 'paid')
+          .reduce((sum, c) => sum + c.amount, 0);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2200);
+      }
+
+      function updateTipSliderTrack() {
+        const slider = document.getElementById('tipSlider');
+        if (!slider) return;
+        const min = parseFloat(slider.min) || 0;
+        const max = parseFloat(slider.max) || 25;
+        const pct = ((tipPercent - min) / (max - min)) * 100;
+        const isLight = document.body.classList.contains('light-mode');
+        const trackBg = isLight ? '#DCD4C0' : '#2D3230';
+        slider.style.background = `linear-gradient(to right, #0F4C3A 0%, #C6A45B ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`;
+      }
+
+      // --- Theme Management ---
+      function applyTheme(theme) {
+        const isLight = theme === 'light';
+        document.body.classList.toggle('light-mode', isLight);
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        if (sunIcon && moonIcon) {
+          sunIcon.classList.toggle('hidden', isLight);
+          moonIcon.classList.toggle('hidden', !isLight);
+        }
+        updateTipSliderTrack();
+      }
+
+      function loadSavedTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          applyTheme(saved === 'light' ? 'light' : 'dark');
+        } catch (err) {
+          applyTheme('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const nextTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+        applyTheme(nextTheme);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // --- Modal Controls ---
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function openQrModal() {
+        const name = document.getElementById('tabNameInput').value.trim() || 'Group Tab';
+        document.getElementById('qrTabSubtitle').textContent = name;
+        openModal('qrModal');
+      }
+
+      function openAddShareModal() {
+        openModal('addShareModal');
+        const nameInput = document.getElementById('payerName');
+        if (nameInput) setTimeout(() => nameInput.focus(), 60);
+      }
+
+      function openWaiterModal() {
+        openModal('waiterModal');
+      }
+
+      // --- Main Render ---
+      function render() {
+        const target = getTargetTotal();
+        const tipAmount = target - BASE_BILL;
+        const funded = getFundedTotal();
+        const remaining = Math.max(0, target - funded);
+        const pct = Math.min(100, Math.round((funded / target) * 100));
+        const isSettled = funded >= target;
+
+        document.getElementById('fundedAmount').textContent = formatZAR(funded);
+        document.getElementById('targetAmount').textContent = formatZAR(target);
+
+        const helperEl = document.getElementById('remainingHelper');
+        const statusPill = document.getElementById('statusPill');
+        const settledBanner = document.getElementById('settledBanner');
+        const progressBar = document.getElementById('progressBar');
+
+        progressBar.style.width = `${pct}%`;
+
+        if (isSettled) {
+          const extra = funded - target;
+          helperEl.innerHTML = extra > 0
+            ? `<span class="text-[#C6A45B] font-semibold">Goal reached!</span> (${formatZAR(extra)} extra buffer)`
+            : `<span class="text-[#C6A45B] font-semibold">Goal reached!</span> Ready for waiter checkout.`;
+          statusPill.textContent = '100% Funded';
+          statusPill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]';
+          settledBanner.classList.remove('hidden');
+        } else {
+          helperEl.innerHTML = `<span class="text-[#C6A45B] font-semibold">${formatZAR(remaining)} left</span> to close this round (incl. tip)`;
+          statusPill.textContent = 'Collecting Shares';
+          statusPill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#C6A45B]/15 text-[#C6A45B] border border-[#C6A45B]/40';
+          settledBanner.classList.add('hidden');
+        }
+
+        const slider = document.getElementById('tipSlider');
+        if (slider) slider.value = tipPercent;
+        document.getElementById('tipPercentLabel').textContent = `${tipPercent}%`;
+        document.getElementById('tipRandLabel').textContent = `+${formatZAR(tipAmount)}`;
+        updateTipSliderTrack();
+
+        document.getElementById('waiterTotalDisplay').textContent = formatZAR(Math.max(target, funded));
+        document.getElementById('waiterBreakdown').textContent = `Base ${formatZAR(BASE_BILL)} + ${tipPercent}% Tip (${formatZAR(tipAmount)})`;
+        document.getElementById('cardBalanceDisplay').textContent = `${formatZAR(Math.max(target, funded))}.00`;
+
+        const paidCount = contributors.filter(c => c.status === 'paid').length;
+        const pendingCount = contributors.length - paidCount;
+        document.getElementById('contributorCount').textContent = contributors.length;
+        document.getElementById('rosterSummary').textContent = `${paidCount} Paid • ${pendingCount} Pending`;
+
+        document.querySelectorAll('.roster-filter-btn').forEach(btn => {
+          if (btn.dataset.filter === rosterFilter) {
+            btn.className = 'roster-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/60 transition cursor-pointer';
+          } else {
+            btn.className = 'roster-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold theme-surface-solid theme-text-secondary border theme-border transition cursor-pointer';
+          }
+        });
+
+        const filteredContributors = contributors.filter(c => {
+          if (rosterFilter === 'paid') return c.status === 'paid';
+          if (rosterFilter === 'pending') return c.status === 'pending';
+          return true;
+        });
+
+        const listEl = document.getElementById('contributorList');
+        if (filteredContributors.length === 0) {
+          listEl.innerHTML = `
+            <div class="p-4 rounded-2xl theme-surface border theme-border text-center">
+              <p class="text-xs font-medium theme-text-secondary">No ${rosterFilter} guests on this tab yet.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = filteredContributors.map(c => {
+            const safeName = escapeHtml(c.name);
+            const initial = escapeHtml(c.name.trim().charAt(0).toUpperCase() || '?');
+            const isPaid = c.status === 'paid';
+            const avatarClass = isPaid
+              ? 'bg-[#0F4C3A] text-[#F5F0E1] border-[#C6A45B]/60'
+              : 'bg-[#C6A45B]/20 text-[#C6A45B] border-[#C6A45B]/50';
+            const badgeHtml = isPaid
+              ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F5F0E1] bg-[#0F4C3A] border border-[#C6A45B]/50 px-2 py-0.5 rounded-full">✓ Paid</span>`
+              : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C6A45B] bg-[#C6A45B]/15 border border-[#C6A45B]/40 px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-[#C6A45B] animate-pulse"></span>Pending</span>`;
+            const remindBtn = isPaid
+              ? ''
+              : `<button type="button" data-remind-name="${safeName}" class="remind-btn mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#C6A45B] hover:bg-[#C6A45B]/15 border border-[#C6A45B]/40 px-2 py-0.5 rounded-full transition cursor-pointer">Remind</button>`;
+
+            return `
+              <div
+                data-pay-id="${isPaid ? '' : c.id}"
+                class="contributor-card flex items-center justify-between p-3 rounded-2xl theme-surface border shadow-sm ${isPaid ? 'theme-border' : 'border-[#C6A45B]/50 theme-contributor-pending cursor-pointer active:scale-[0.99]'} transition"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full border flex items-center justify-center font-bold text-sm shrink-0 ${avatarClass}">
+                    ${initial}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold theme-text-primary truncate">${safeName}</p>
+                    <p class="text-[11px] theme-text-secondary">${isPaid ? escapeHtml(c.rail) : 'Tap to simulate PayShap'}</p>
+                    ${remindBtn}
+                  </div>
+                </div>
+                <div class="text-right shrink-0 ml-2">
+                  <p class="text-sm font-bold theme-text-primary">${formatZAR(c.amount)}</p>
+                  <div class="mt-0.5">${badgeHtml}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // --- Feature Actions ---
+      function simulatePay(id) {
+        const person = contributors.find(c => c.id === id);
+        if (person && person.status === 'pending') {
+          person.status = 'paid';
+          person.rail = 'PayShap';
+          render();
+          showToast(`${person.name} paid ${formatZAR(person.amount)}! ⚡`);
+        }
+      }
+
+      function selectRail(rail) {
+        selectedRail = rail;
+        document.querySelectorAll('.rail-btn').forEach(btn => {
+          if (btn.dataset.rail === rail) {
+            btn.className = 'rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#C6A45B] bg-[#0F4C3A] text-[#F5F0E1] cursor-pointer';
+          } else {
+            btn.className = 'rail-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border theme-input theme-text-secondary cursor-pointer';
+          }
+        });
+      }
+
+      function submitShare(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('payerName');
+        const amountInput = document.getElementById('payerAmount');
+        const name = nameInput.value.trim();
+        const amount = parseInt(amountInput.value, 10);
+
+        if (!name || isNaN(amount) || amount <= 0) {
+          showToast('Enter a valid name and amount');
+          return;
+        }
+
+        contributors.push({
+          id: Date.now(),
+          name,
+          amount,
+          status: 'paid',
+          rail: selectedRail
+        });
+
+        nameInput.value = '';
+        amountInput.value = '300';
+        closeModal('addShareModal');
+        render();
+        showToast(`${name} added ${formatZAR(amount)} via ${selectedRail}!`);
+      }
+
+      function addGuestToTab(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('guestNameInput');
+        const amountInput = document.getElementById('guestAmountInput');
+        const name = nameInput.value.trim();
+        const rawAmount = parseInt(amountInput.value, 10);
+        const amount = !isNaN(rawAmount) && rawAmount > 0 ? rawAmount : 300;
+
+        if (!name) return;
+
+        contributors.push({
+          id: Date.now(),
+          name,
+          amount,
+          status: 'pending',
+          rail: 'Pending'
+        });
+
+        nameInput.value = '';
+        amountInput.value = '';
+        document.getElementById('addGuestForm').classList.add('hidden');
+        render();
+        showToast(`${name} added to tab!`);
+      }
+
+      function sendFinalReceipt() {
+        const emailInput = document.getElementById('captainEmailInput');
+        const email = emailInput.value.trim() || 'thapelo@example.co.za';
+        const target = getTargetTotal();
+        const tipAmount = target - BASE_BILL;
+        const funded = getFundedTotal();
+        const now = new Date();
+        const timestamp = now.toLocaleString('en-ZA', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        document.getElementById('receiptSentTo').textContent = `Sent to: ${email}`;
+        document.getElementById('receiptTimestamp').textContent = timestamp;
+        document.getElementById('receiptBaseBill').textContent = formatZAR(BASE_BILL);
+        document.getElementById('receiptTipLabel').textContent = `Tip (${tipPercent}%)`;
+        document.getElementById('receiptTipAmount').textContent = formatZAR(tipAmount);
+        document.getElementById('receiptTotalPaid').textContent = formatZAR(funded);
+
+        const receiptList = document.getElementById('receiptContributors');
+        receiptList.innerHTML = contributors.map(c => {
+          const isPaid = c.status === 'paid';
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl theme-surface border theme-border text-xs">
+              <div class="min-w-0">
+                <p class="font-semibold theme-text-primary truncate">${escapeHtml(c.name)}</p>
+                <p class="text-[10px] theme-text-secondary">${isPaid ? escapeHtml(c.rail) : 'Awaiting payment'}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 ml-2">
+                <span class="font-bold theme-text-primary">${formatZAR(c.amount)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/50' : 'bg-[#C6A45B]/15 text-[#C6A45B] border border-[#C6A45B]/40'}">
+                  ${isPaid ? 'PAID' : 'PENDING'}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        openModal('receiptModal');
+        showToast(`Final receipt sent to ${email}`);
+      }
+
+      function copyText(text) {
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = text;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('Link copied!');
+        } catch (err) {
+          showToast('Copy failed');
+        }
+      }
+
+      function setWaiterMode(mode) {
+        const qrView = document.getElementById('waiterQrView');
+        const cardView = document.getElementById('waiterCardView');
+        const qrBtn = document.getElementById('modeQrBtn');
+        const cardBtn = document.getElementById('modeCardBtn');
+
+        if (mode === 'qr') {
+          qrView.classList.remove('hidden');
+          cardView.classList.add('hidden');
+          qrBtn.className = 'py-2 rounded-lg text-xs font-bold bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/50 transition cursor-pointer';
+          cardBtn.className = 'py-2 rounded-lg text-xs font-bold theme-text-secondary transition cursor-pointer';
+        } else {
+          qrView.classList.add('hidden');
+          cardView.classList.remove('hidden');
+          cardBtn.className = 'py-2 rounded-lg text-xs font-bold bg-[#0F4C3A] text-[#F5F0E1] border border-[#C6A45B]/50 transition cursor-pointer';
+          qrBtn.className = 'py-2 rounded-lg text-xs font-bold theme-text-secondary transition cursor-pointer';
+        }
+      }
+
+      function resetDemo() {
+        contributors = JSON.parse(JSON.stringify(DEFAULT_CONTRIBUTORS));
+        tipPercent = 10;
+        rosterFilter = 'all';
+        selectRail('PayShap');
+        document.getElementById('tabNameInput').value = 'Friday Night — Table 4';
+        document.getElementById('addGuestForm').classList.add('hidden');
+        document.getElementById('captainEmailInput').value = 'thapelo@example.co.za';
+        closeModal('qrModal');
+        closeModal('addShareModal');
+        closeModal('waiterModal');
+        closeModal('receiptModal');
+        render();
+        showToast('Demo reset!');
+      }
+
+      // --- Wire Up Event Listeners ---
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('headerShareBtn').addEventListener('click', openQrModal);
+      document.getElementById('bottomQrBtn').addEventListener('click', openQrModal);
+      document.getElementById('primaryActionBtn').addEventListener('click', openAddShareModal);
+      document.getElementById('openWaiterBtn').addEventListener('click', openWaiterModal);
+      document.getElementById('previewWaiterQuickBtn').addEventListener('click', openWaiterModal);
+      document.getElementById('resetDemoDesktopBtn').addEventListener('click', resetDemo);
+      document.getElementById('resetDemoMobileBtn').addEventListener('click', resetDemo);
+
+      document.getElementById('copyInlineLinkBtn').addEventListener('click', () => {
+        copyText('https://tab-basket.co.za/t/fri-table-4');
+      });
+      document.getElementById('copyLinkBtn').addEventListener('click', () => {
+        copyText(document.getElementById('shareLinkInput').value);
+      });
+
+      document.getElementById('tipSlider').addEventListener('input', (e) => {
+        tipPercent = parseInt(e.target.value, 10) || 0;
+        render();
+      });
+
+      document.getElementById('toggleAddGuestBtn').addEventListener('click', () => {
+        const form = document.getElementById('addGuestForm');
+        const isHidden = form.classList.toggle('hidden');
+        if (!isHidden) document.getElementById('guestNameInput').focus();
+      });
+      document.getElementById('closeAddGuestBtn').addEventListener('click', () => {
+        document.getElementById('addGuestForm').classList.add('hidden');
+      });
+      document.getElementById('addGuestForm').addEventListener('submit', addGuestToTab);
+
+      document.querySelectorAll('.roster-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rosterFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      document.getElementById('contributorList').addEventListener('click', (e) => {
+        const remindBtn = e.target.closest('.remind-btn');
+        if (remindBtn) {
+          e.stopPropagation();
+          showToast(`Reminder sent to ${remindBtn.dataset.remindName} via WhatsApp/SMS`);
+          return;
+        }
+        const card = e.target.closest('.contributor-card');
+        if (card && card.dataset.payId) {
+          simulatePay(parseInt(card.dataset.payId, 10));
+        }
+      });
+
+      document.getElementById('addShareForm').addEventListener('submit', submitShare);
+      document.querySelectorAll('.preset-amount-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('payerAmount').value = btn.dataset.amount;
+        });
+      });
+      document.getElementById('payRestBtn').addEventListener('click', () => {
+        const rem = Math.max(0, getTargetTotal() - getFundedTotal());
+        document.getElementById('payerAmount').value = rem > 0 ? rem : 100;
+      });
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectRail(btn.dataset.rail);
+        });
+      });
+
+      document.getElementById('modeQrBtn').addEventListener('click', () => setWaiterMode('qr'));
+      document.getElementById('modeCardBtn').addEventListener('click', () => setWaiterMode('card'));
+      document.getElementById('sendReceiptBtn').addEventListener('click', sendFinalReceipt);
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeModal(btn.dataset.closeModal);
+        });
+      });
+
+      ['qrModal', 'addShareModal', 'waiterModal', 'receiptModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal(id);
+          });
+        }
+      });
+
+      // --- Initial Boot ---
+      loadSavedTheme();
+      render();
+    });
+  </script>
+</body>
+</html>
